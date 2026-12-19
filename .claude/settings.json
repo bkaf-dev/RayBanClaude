@@ -6,6 +6,10 @@
     "defaultMode": "default",
     "disableAutoMode": "disable",
     "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Read(~/.claude/channels/raybanclaude/inbox/**)",
+      "WebSearch"
+    ],
     "deny": [
       "Bash",
       "PowerShell",
@@ -13,7 +17,6 @@
       "Write",
       "NotebookEdit",
       "WebFetch",
-      "WebSearch",
       "Agent",
       "Workflow",
       "Skill",
@@ -34,6 +37,9 @@
       "mcp__claude-code-remote__*",
       "mcp__claude-artifacts__*",
       "mcp__plugin_*",
+      "Read(~/.claude/channels/raybanclaude/.channel-token)",
+      "Read(~/.claude/channels/raybanclaude/.env)",
+      "Read(~/.claude/.credentials.json)",
       "Read(~/.ssh/**)",
       "Read(~/Documents/**)",
       "Read(~/Desktop/**)",
