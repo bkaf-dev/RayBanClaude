@@ -12,11 +12,14 @@
       "NotebookEdit",
       "WebFetch",
       "WebSearch",
+      "mcp__claude-artifacts__*",
+      "mcp__plugin_*",
       "Read(~/.ssh/**)",
       "Read(~/Documents/**)",
       "Read(~/Desktop/**)",
       "Read(~/Downloads/**)",
       "Read(//c/Projects/**)"
     ]
-  }
+  },
+  "enableArtifact": false
 }

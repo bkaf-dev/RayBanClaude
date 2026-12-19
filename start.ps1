@@ -50,5 +50,6 @@ if (-not $Neu -and (Test-Path (Join-Path $sessionDir '*.jsonl'))) {
 # are always confirmed by the user on the iPhone anyway.
 # Least privilege: the glasses session never loads the account's claude.ai connectors (mail, calendar, drive …)
 $env:ENABLE_CLAUDEAI_MCP_SERVERS = 'false'
+$env:CLAUDE_CODE_DISABLE_ARTIFACT = '1'
 claude @resume --dangerously-load-development-channels server:raybanclaude `
     --allowedTools "mcp__raybanclaude__reply" "mcp__raybanclaude__edit_message" "mcp__raybanclaude__request_photo"
