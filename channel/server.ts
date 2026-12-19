@@ -113,12 +113,19 @@ readEnvFile().forEach((value, key) => {
 })
 
 const PORT = parsePort(process.env.RAYBANCLAUDE_PORT, C.DEFAULT_PORT)
-/** Listen address: localhost unless RAYBANCLAUDE_HOST names one IPv4 address (never a wildcard by accident). */
-function listenHost(raw: string | undefined): string {
-  const host = raw?.trim() ?? ''
-  return RX.IPV4.test(host) && host !== '0.0.0.0' ? host : C.LISTEN_HOST
+const TAILSCALE_KEYWORD = 'tailscale'
+const WILDCARD_HOST = '0.0.0.0'
+/**
+ * Extra listen address besides localhost. RAYBANCLAUDE_HOST is either `tailscale`
+ * (this PC's Tailscale address, looked up at start) or one IPv4 address – never a wildcard.
+ * The dashboard always stays on localhost; the phone uses the extra address.
+ */
+function extraListenHost(raw: string | undefined): string | undefined {
+  const wanted = raw?.trim().toLowerCase() ?? ''
+  const host = wanted === TAILSCALE_KEYWORD ? findTailscaleIp() ?? '' : wanted
+  return RX.IPV4.test(host) && host !== WILDCARD_HOST && host !== C.LISTEN_HOST ? host : undefined
 }
-const HOST = listenHost(process.env.RAYBANCLAUDE_HOST)
+const EXTRA_HOST = extraListenHost(process.env.RAYBANCLAUDE_HOST)
 const tts = {
   key: process.env.ELEVENLABS_API_KEY ?? '',
   voice: process.env.ELEVENLABS_VOICE_ID ?? C.ELEVENLABS_DEFAULT_VOICE,
@@ -983,11 +990,11 @@ function onWsMessage(ws: Socket, raw: string | Buffer): void {
 }
 
 // ── Starting the server ─────────────────────────────────────────────────────────
-function startHttp(): BunServer<WsData> | undefined {
+function startHttp(hostname: string): BunServer<WsData> | undefined {
   try {
     return Bun.serve<WsData, never>({
       port: PORT,
-      hostname: HOST,
+      hostname,
       maxRequestBodySize: C.MAX_REQUEST_BYTES,
       async fetch(req, server) {
         try {
@@ -1019,7 +1026,7 @@ function startHttp(): BunServer<WsData> | undefined {
     })
   } catch (e) {
     // Port in use or similar: the MCP part stays alive so Claude Code does not abort
-    log(`❌ HTTP server could not start on port ${PORT}: ${errorText(e)}`)
+    log(`❌ HTTP server could not start on ${hostname}:${PORT}: ${errorText(e)}`)
     log('   Is RayBan Claude already running in another Claude session? Otherwise set a different port with RAYBANCLAUDE_PORT.')
     return undefined
   }
@@ -1028,6 +1035,7 @@ function startHttp(): BunServer<WsData> | undefined {
 function shutdown(reason: string): void {
   log(`Shutting down (${reason})`)
   httpServer?.stop(true)
+  extraServer?.stop(true)
   process.exit(0)
 }
 
@@ -1042,13 +1050,14 @@ function openDashboard(): void {
   }
 }
 
-const httpServer = startHttp()
+const httpServer = startHttp(C.LISTEN_HOST)
+const extraServer = httpServer && EXTRA_HOST ? startHttp(EXTRA_HOST) : undefined
 
 if (httpServer) {
   const best = listLanIps()[0]?.address ?? 'unknown'
   log(`🚀 RayBan Claude Channel ${C.VERSION} running on port ${PORT}`)
   log(`   Dashboard:  http://localhost:${PORT}   (QR code for pairing)`)
-  log(`   App-Host:   ${best}:${PORT}`)
+  log(`   App-Host:   ${extraServer && EXTRA_HOST ? `${EXTRA_HOST}:${PORT}` : `localhost only (set RAYBANCLAUDE_HOST=tailscale to reach it from the phone; this PC: ${best})`}`)
   log(`   On the go:  ${findTailscaleIp() ?? 'Tailscale not found (optional, see README)'}`)
   log(`   Token:      ${MASKED_TOKEN}  (full token in the dashboard)`)
   log(`   Voice:      ${tts.key ? 'ElevenLabs active' : 'iPhone voice (free)'}`)
