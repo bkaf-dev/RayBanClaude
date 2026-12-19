@@ -48,5 +48,7 @@ if (-not $Neu -and (Test-Path (Join-Path $sessionDir '*.jsonl'))) {
 # Only RayBan Claude's own tools are pre-approved – everything else still asks
 # (on request, right on the phone via permission relay). Calls, messages and navigation
 # are always confirmed by the user on the iPhone anyway.
+# Least privilege: the glasses session never loads the account's claude.ai connectors (mail, calendar, drive …)
+$env:ENABLE_CLAUDEAI_MCP_SERVERS = 'false'
 claude @resume --dangerously-load-development-channels server:raybanclaude `
     --allowedTools "mcp__raybanclaude__reply" "mcp__raybanclaude__edit_message" "mcp__raybanclaude__request_photo"
