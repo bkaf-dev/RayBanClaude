@@ -35,7 +35,7 @@ Start-Job -ArgumentList $Port -ScriptBlock {
 } | Out-Null
 
 Write-Host "◉ RayBan Claude is starting … the dashboard will open in your browser shortly." -ForegroundColor DarkYellow
-Write-Host "  Replies, photos, phone actions and memory are pre-approved; you approve other tools on your phone." -ForegroundColor Gray
+Write-Host "  Replies and photos are pre-approved; everything else (phone actions, memory, other tools) asks first." -ForegroundColor Gray
 
 # Earlier glasses session in this folder? Then continue there (Claude Code stores it under ~/.claude/projects)
 $sessionDir = Join-Path $env:USERPROFILE (".claude\projects\" + ($PSScriptRoot -replace '[^A-Za-z0-9]', '-'))
@@ -49,5 +49,4 @@ if (-not $Neu -and (Test-Path (Join-Path $sessionDir '*.jsonl'))) {
 # (on request, right on the phone via permission relay). Calls, messages and navigation
 # are always confirmed by the user on the iPhone anyway.
 claude @resume --dangerously-load-development-channels server:raybanclaude `
-    --allowedTools "mcp__raybanclaude__reply" "mcp__raybanclaude__edit_message" "mcp__raybanclaude__request_photo" `
-    "mcp__raybanclaude__phone_action" "mcp__raybanclaude__remember" "mcp__raybanclaude__forget"
+    --allowedTools "mcp__raybanclaude__reply" "mcp__raybanclaude__edit_message" "mcp__raybanclaude__request_photo"

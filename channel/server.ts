@@ -48,7 +48,6 @@ const PLATFORM = platform()
 const IS_WINDOWS = PLATFORM === 'win32'
 const IS_MAC = PLATFORM === 'darwin'
 const ENABLED = '1'
-const DISABLED = '0'
 
 /** Attachments Claude may send to the app (protection against file exfiltration). */
 const ATTACH_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.heic', '.pdf', '.txt', '.md', '.mp3', '.m4a', '.mp4'])
@@ -114,6 +113,12 @@ readEnvFile().forEach((value, key) => {
 })
 
 const PORT = parsePort(process.env.RAYBANCLAUDE_PORT, C.DEFAULT_PORT)
+/** Listen address: localhost unless RAYBANCLAUDE_HOST names one IPv4 address (never a wildcard by accident). */
+function listenHost(raw: string | undefined): string {
+  const host = raw?.trim() ?? ''
+  return RX.IPV4.test(host) && host !== '0.0.0.0' ? host : C.LISTEN_HOST
+}
+const HOST = listenHost(process.env.RAYBANCLAUDE_HOST)
 const tts = {
   key: process.env.ELEVENLABS_API_KEY ?? '',
   voice: process.env.ELEVENLABS_VOICE_ID ?? C.ELEVENLABS_DEFAULT_VOICE,
@@ -308,8 +313,8 @@ setInterval(() => {
 }, C.MS_PER_MINUTE).unref()
 
 // ── Cleaning up old files ────────────────────────────────────────────────
-function cleanupOldFiles(): void {
-  const cutoff = Date.now() - C.FILE_TTL_MS
+function cleanupOldFiles(ttlMs: number = C.FILE_TTL_MS): void {
+  const cutoff = Date.now() - ttlMs
   ;[INBOX_DIR, OUTBOX_DIR]
     .filter(dir => existsSync(dir))
     .flatMap(dir => readdirSync(dir).map(name => join(dir, name)))
@@ -321,7 +326,8 @@ function cleanupOldFiles(): void {
       }
     })
 }
-cleanupOldFiles()
+cleanupOldFiles(-C.MS_PER_MINUTE) // on start: remove every leftover photo and audio file
+setInterval(() => cleanupOldFiles(), C.MS_PER_MINUTE * 10).unref()
 pruneHistory(HISTORY_DIR)
 setInterval(() => pruneHistory(HISTORY_DIR), C.MS_PER_HOUR).unref()
 setInterval(cleanupOldFiles, C.MS_PER_HOUR).unref()
@@ -645,7 +651,7 @@ function pendingMemoryBlock(): string {
 
 /** Record the conversation history on the PC (for the Claude app: brille_verlauf) */
 function saveHistory(speaker: 'du' | 'claude', text: string, note = ''): void {
-  if (process.env.RAYBANCLAUDE_VERLAUF === DISABLED) return // history disabled (.env)
+  if (process.env.RAYBANCLAUDE_VERLAUF !== ENABLED) return // history is off unless enabled (.env: RAYBANCLAUDE_VERLAUF=1)
   try {
     appendHistory(HISTORY_DIR, speaker, text, note)
   } catch (e) {
@@ -981,7 +987,7 @@ function startHttp(): BunServer<WsData> | undefined {
   try {
     return Bun.serve<WsData, never>({
       port: PORT,
-      hostname: C.LISTEN_HOST,
+      hostname: HOST,
       maxRequestBodySize: C.MAX_REQUEST_BYTES,
       async fetch(req, server) {
         try {

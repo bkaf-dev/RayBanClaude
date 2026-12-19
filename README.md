@@ -147,10 +147,9 @@ appointments). Next conversation Claude still knows it, whether via the PC or di
 continues the last glasses conversation** (new conversation: Start menu → *RayBan Claude → New conversation*).
 
 - **View and delete:** *Settings → Memory* (swipe left) or *"Forget the thing about …"*.
-- **Where is it stored?** The memory list belongs to the iPhone (encrypted). The PC keeps a copy and the
-  conversation history of the last 30 days in your user folder (`%USERPROFILE%\.claude\channels\raybanclaude`) –
-  for the link with the Claude app. Turn memory off: switch in the app; turn history off:
-  `RAYBANCLAUDE_VERLAUF=0` in `%USERPROFILE%\.claude\channels\raybanclaude\.env`.
+- **Where is it stored?** The memory list belongs to the iPhone (encrypted). The PC keeps a copy in your user folder (`%USERPROFILE%\.claude\channels\raybanclaude`).
+  Conversation history on the PC is off in this fork. Turn it on (30 days kept):
+  `RAYBANCLAUDE_VERLAUF=1` in `%USERPROFILE%\.claude\channels\raybanclaude\.env`. Turn memory off: switch in the app.
 
 ## 🔗 Linked to your Claude app
 

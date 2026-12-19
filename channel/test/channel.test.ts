@@ -40,7 +40,7 @@ interface RpcMessage {
 }
 
 const home = mkdtempSync(join(tmpdir(), 'raybanclaude-test-'))
-const testEnv = { ...process.env, HOME: home, USERPROFILE: home, RAYBANCLAUDE_PORT: String(TEST_PORT), RAYBANCLAUDE_NO_BROWSER: '1' }
+const testEnv = { ...process.env, HOME: home, USERPROFILE: home, RAYBANCLAUDE_PORT: String(TEST_PORT), RAYBANCLAUDE_NO_BROWSER: '1', RAYBANCLAUDE_VERLAUF: '1' }
 const BRIDGE_INIT_ID = 1
 const BRIDGE_CALL_ID = 2
 const received: RpcMessage[] = []

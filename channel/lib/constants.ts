@@ -17,7 +17,7 @@ export const DEFAULT_PORT = 18790
 export const MIN_PORT = 1024
 export const MAX_PORT = 65535
 export const HTTP_DEFAULT_PORT = 80
-export const LISTEN_HOST = '0.0.0.0' // LAN access from the phone
+export const LISTEN_HOST = '127.0.0.1' // localhost only by default; set RAYBANCLAUDE_HOST (e.g. the Tailscale IP) to reach it from the phone
 
 // ── Limits ─────────────────────────────────────────────────────────────
 export const MAX_TEXT_CHARS = 8000            // user message
@@ -46,7 +46,7 @@ const BASE64_GROUP_CHARS = 4
 export const MAX_IMAGE_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES / BASE64_GROUP_BYTES) * BASE64_GROUP_CHARS + BASE64_GROUP_CHARS
 
 // ── Times ─────────────────────────────────────────────────────────────────
-export const FILE_TTL_HOURS = 24
+export const FILE_TTL_HOURS = 1
 export const FILE_TTL_MS = FILE_TTL_HOURS * MS_PER_HOUR
 export const AUTH_MAX_FAILS = 10
 export const AUTH_WINDOW_MINUTES = 15
